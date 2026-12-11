@@ -43,11 +43,11 @@ jóváhagyásával.
 
 ### 1. mérföldkő – Tesztelési alapok
 
-- [ ] A meglévő játéklogika tesztelhetőségének vizsgálata.
-- [ ] Megfelelő tesztelési megoldás kiválasztása.
-- [ ] Tesztkönyvtár kialakítása.
-- [ ] Parancssorból futtatható tesztek kialakítása.
-- [ ] Determinisztikus tesztjátékállapotok létrehozása.
+- [x] A meglévő játéklogika tesztelhetőségének vizsgálata.
+- [x] Megfelelő tesztelési megoldás kiválasztása.
+- [x] Tesztkönyvtár kialakítása.
+- [x] Parancssorból futtatható tesztek kialakítása.
+- [x] Determinisztikus tesztjátékállapotok létrehozása.
 
 ### Játékszabályok tesztelése
 
