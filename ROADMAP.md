@@ -1,0 +1,212 @@
+
+# Zsírozás – Fejlesztési ütemterv
+
+## 1. A dokumentum célja
+
+A dokumentum meghatározza a projekt fejlesztési
+feladatait, prioritásait és végrehajtási sorrendjét.
+
+A fejlesztés során az AGENTS.md utasításait és
+a GAME_RULES.md játékszabályait kell követni.
+
+Az ütemterv módosítható a projekt tulajdonosának
+jóváhagyásával.
+
+## 2. Fejlesztési alapelvek
+
+- A meglévő játék stabilizálása elsőbbséget élvez.
+- A játékszabályokat nem szabad önkényesen módosítani.
+- A fejlesztés kis, ellenőrizhető lépésekben történjen.
+- A játéklogika és a megjelenítés maradjon elkülönítve.
+- A hibajavításokat lehetőség szerint tesztek kísérjék.
+- Minden fejlesztési feladat után történjen ellenőrzés.
+- Új függőség csak jóváhagyással vezethető be.
+- A fejlesztés a development ágon történjen.
+- Egyszerre egy jól meghatározott feladaton dolgozzunk.
+
+## 3. Projekt előkészítése
+
+### 0. mérföldkő – Fejlesztői környezet
+
+- [x] Godot fejlesztői környezet előkészítése.
+- [x] VSCodium beállítása.
+- [x] Git és GitHub beállítása.
+- [x] Codex CLI telepítése és beállítása.
+- [x] Első statikus projektelemzés.
+- [x] Development ág létrehozása.
+- [x] AGENTS.md létrehozása.
+- [x] Játékszabályok véglegesítése.
+- [x] GAME_RULES.md létrehozása.
+- [x] ROADMAP.md létrehozása és verziókezelése.
+
+## 4. Automatizált tesztelés
+
+### 1. mérföldkő – Tesztelési alapok
+
+- [ ] A meglévő játéklogika tesztelhetőségének vizsgálata.
+- [ ] Megfelelő tesztelési megoldás kiválasztása.
+- [ ] Tesztkönyvtár kialakítása.
+- [ ] Parancssorból futtatható tesztek kialakítása.
+- [ ] Determinisztikus tesztjátékállapotok létrehozása.
+
+### Játékszabályok tesztelése
+
+- [ ] A 32 lapos pakli ellenőrzése.
+- [ ] A lapok egyediségének ellenőrzése.
+- [ ] Osztás és kezdő játékos ellenőrzése.
+- [ ] Szabályos és szabálytalan lapkijátszás.
+- [ ] Egyszerű ütés ellenőrzése.
+- [ ] Azonos rangú lapok fogásának ellenőrzése.
+- [ ] Hetessel történő fogás ellenőrzése.
+- [ ] Hetes hívásának speciális esete.
+- [ ] Az eredeti hívott rang megőrzése.
+- [ ] Több lapváltásból álló párbaj.
+- [ ] Párbaj önkéntes átengedése.
+- [ ] Kötelező válaszadás ellenőrzése.
+- [ ] Húzási sorrend ellenőrzése.
+- [ ] A talon kiürülésének ellenőrzése.
+- [ ] A következő hívó meghatározása.
+- [ ] Pontszámítás ellenőrzése.
+- [ ] 40–40 pontos eredmény kezelése.
+- [ ] Kopasz győzelem ellenőrzése.
+- [ ] Csupasz győzelem ellenőrzése.
+- [ ] A lapok számának megőrzése.
+- [ ] A lezárt ütések utáni azonos kézméret.
+- [ ] A mérkőzés szabályos befejezése.
+- [ ] A 80 pontos összpontszám ellenőrzése.
+
+## 5. Játéklogika stabilizálása
+
+### 2. mérföldkő – Stabil játékmotor
+
+- [ ] A megmaradt lapok automatikus jóváírásának
+      eltávolítása.
+- [ ] A mérkőzés befejezési feltételeinek javítása.
+- [ ] Hibás játékállapotok felismerése.
+- [ ] A decide_continue() inicializálás előtti
+      meghívásának vizsgálata és kezelése.
+- [ ] A GAME_RULES.md és a játéklogika egyezésének
+      ellenőrzése.
+- [ ] Az összes kapcsolódó teszt sikeres futtatása.
+- [ ] Teljes mérkőzések manuális tesztelése.
+- [ ] A README.md játékszabályainak aktualizálása.
+
+## 6. Felhasználói felület
+
+### 3. mérföldkő – Stabil helyi kétjátékos mód
+
+- [ ] Az ütést lezáró utolsó lap megjelenítési
+      problémájának vizsgálata és javítása.
+- [ ] Az ütés nyertesének egyértelmű megjelenítése.
+- [ ] Az ütés lezárásának vizuális visszajelzése.
+- [ ] A játékosváltási képernyő ellenőrzése.
+- [ ] Az ellenfél lapjainak teljes elrejtése.
+- [ ] Ablakátméretezés közbeni lapmozgatás vizsgálata.
+- [ ] Drag and drop működésének ellenőrzése.
+- [ ] Különböző ablakméretek és felbontások tesztelése.
+- [ ] A menük és kezelőelemek egységesítése.
+- [ ] A helyi kétjátékos mód teljes tesztelése.
+
+## 7. Számítógépes ellenfél
+
+### 4. mérföldkő – Egyjátékos mód
+
+- [ ] Az AI architektúrájának megtervezése.
+- [ ] Az AI elkülönítése a megjelenítéstől.
+- [ ] Szabályos lapkijátszás biztosítása.
+- [ ] Párbaj folytatásáról történő döntés.
+- [ ] Egyszerű számítógépes ellenfél létrehozása.
+- [ ] Stratégiai döntéshozatal fejlesztése.
+- [ ] Választható nehézségi szintek vizsgálata.
+- [ ] Az AI információhoz való hozzáférésének
+      korlátozása a szabályosan ismert adatokra.
+- [ ] Automatizált AI-tesztek.
+- [ ] Ember és AI közötti mérkőzések tesztelése.
+- [ ] Egyjátékos mód integrálása a főmenübe.
+
+## 8. Vizuális és hangélmény
+
+### 5. mérföldkő – Megjelenés és játékélmény
+
+- [ ] Lapok kiosztási animációja.
+- [ ] Lapok kijátszási animációja.
+- [ ] Ütés elvitelének animációja.
+- [ ] Talonból húzás animációja.
+- [ ] Felhasználói visszajelzések fejlesztése.
+- [ ] Hanghatások hozzáadása.
+- [ ] Hangerő-beállítások.
+- [ ] Animációs sebesség beállításának vizsgálata.
+- [ ] A felhasználói felület vizuális finomítása.
+
+Az animációk és hanghatások nem módosíthatják
+a játéklogikát vagy a mérkőzés eredményét.
+
+## 9. Online többjátékos mód
+
+### 6. mérföldkő – Hálózati játék
+
+- [ ] Hálózati architektúra megtervezése.
+- [ ] A kapcsolat létrehozásának megtervezése.
+- [ ] Szerver- és kliensszerepek meghatározása.
+- [ ] A hiteles játékállapot kezelése.
+- [ ] Játékállapot szinkronizálása.
+- [ ] Játékosok műveleteinek ellenőrzése.
+- [ ] Az ellenfél rejtett lapjainak védelme.
+- [ ] Kapcsolat megszakadásának kezelése.
+- [ ] Újracsatlakozás lehetőségének vizsgálata.
+- [ ] Online játék felhasználói felülete.
+- [ ] Hálózati és integrációs tesztek.
+- [ ] Teljes online mérkőzések tesztelése.
+
+A konkrét hálózati technológia kiválasztása
+külön tervezési feladat.
+
+## 10. Kiadás előkészítése
+
+### 7. mérföldkő – Stabil kiadás
+
+- [ ] Teljes regressziós tesztelés.
+- [ ] Teljesítmény ellenőrzése.
+- [ ] Hibás játékállapotok tesztelése.
+- [ ] Felhasználói felület végső ellenőrzése.
+- [ ] Támogatott platformok meghatározása.
+- [ ] Exportálási beállítások elkészítése.
+- [ ] Felhasználói dokumentáció.
+- [ ] README.md aktualizálása.
+- [ ] Verziószámozás kialakítása.
+- [ ] Első stabil kiadás elkészítése.
+
+## 11. Jelenleg nem tervezett funkciók
+
+- Négyszemélyes páros játékmód.
+- Több leosztásból álló mérkőzés.
+- Külön 1/2/3 meccspontos rendszer.
+- 5 vagy 10 meccspontig tartó mérkőzés.
+
+Ezek kizárólag a projekt tulajdonosának
+jóváhagyásával kerülhetnek vissza az ütemtervbe.
+
+## 12. Feladatok lezárásának feltételei
+
+Egy fejlesztési feladat akkor tekinthető késznek, ha:
+
+- A meghatározott követelmények teljesülnek.
+- A módosítás nem sérti a GAME_RULES.md szabályait.
+- A kapcsolódó automatizált tesztek sikeresek,
+  amennyiben rendelkezésre állnak.
+- A szükséges manuális ellenőrzések megtörténtek.
+- Az ismert fennmaradó problémák dokumentálva vannak.
+- A projekt tulajdonosa elfogadta a módosítást.
+
+A statikus forráskód-ellenőrzés önmagában nem
+helyettesíti a tényleges tesztfuttatást.
+
+## 13. Az ütemterv karbantartása
+
+Az elvégzett feladatokat be kell jelölni.
+
+Új feladatok a projekt tulajdonosának
+jóváhagyásával adhatók hozzá.
+
+A Codex nem kezdheti meg automatikusan
+a következő fejlesztési feladatot.
