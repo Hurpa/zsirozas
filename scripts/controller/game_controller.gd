@@ -47,7 +47,7 @@ func try_play_card(player_index: int, card: CardData) -> bool:
 
 ## A vezető dönt: folytatja-e a több körös ütést, vagy elengedi.
 func decide_continue(leader_index: int, wants_continue: bool) -> void:
-	if model.phase != GameModel.Phase.CONTINUE_DECISION:
+	if model == null or model.phase != GameModel.Phase.CONTINUE_DECISION:
 		return
 	if leader_index != model.trick.leader_index:
 		return
@@ -121,6 +121,13 @@ func _end_trick(winner_index: int) -> void:
 
 func _draw_phase(winner_index: int) -> void:
 	model.phase = GameModel.Phase.DRAWING
+	# A DRAWING fázisban sem lapkijátszás, sem párbajfolytatás nem engedélyezett.
+	# Érvénytelen kézméretnél ebben a fázisban marad a játék.
+	var hand_0 := model.players[0].hand
+	var hand_1 := model.players[1].hand
+	if hand_0.size() != hand_1.size():
+		return
+
 	var order := [winner_index, model.opponent_index(winner_index)]
 
 	# FONTOS: a szabály szerint a győztessel kezdve KÖRBEN, egyesével
@@ -145,16 +152,9 @@ func _draw_phase(winner_index: int) -> void:
 	hand_changed.emit(order[1])
 	talon_changed.emit(model.deck.count())
 
-	# Mivel egy (több körös) ütésben mindenki mindig ugyanannyi lapot
-	# játszik ki, a kezek a talon kiürüléséig mindig pontosan egyenlőek -
-	# a fenti, körben-egyesével húzás miatt legfeljebb 1 lap különbség
-	# alakulhat ki, ha a talon épp nem elég mindkettőjük feltöltéséhez.
-	# Ha a talon már üres, és emiatt valamelyik félnek NINCS több lapja,
-	# nem alakulhatna ki szabályos (mindkét fél által játszott) újabb
-	# ütés - a leosztás itt véget ér. Ha a másiknál emiatt maradt egy
-	# "gazdátlan" lap, azt (mivel nincs kivel ütésre vinni) jóváírjuk neki.
-	if model.deck.is_empty() and _any_hand_empty():
-		_sweep_remaining_cards()
+	if hand_0.size() != hand_1.size():
+		return
+	if hand_0.is_empty() and hand_1.is_empty():
 		_finish_hand()
 		return
 
@@ -162,26 +162,30 @@ func _draw_phase(winner_index: int) -> void:
 	model.phase = GameModel.Phase.LEAD
 	turn_changed.emit(winner_index, model.phase)
 
-func _any_hand_empty() -> bool:
-	for p in model.players:
-		if p.hand.is_empty():
-			return true
-	return false
-
-func _sweep_remaining_cards() -> void:
-	for p in model.players:
-		if not p.hand.is_empty():
-			var leftover: Array[CardData] = p.hand.duplicate()
-			p.add_captured(leftover)
-			p.hand.clear()
-			hand_changed.emit(p.index)
+func _has_full_captured_deck() -> bool:
+	var missing_cards := {}
+	for card in Deck.new().cards:
+		missing_cards[Vector2i(card.suit, card.rank)] = true
+	for player in model.players:
+		for card in player.captured:
+			if card == null or not missing_cards.erase(Vector2i(card.suit, card.rank)):
+				return false
+	return missing_cards.is_empty()
 
 func _finish_hand() -> void:
-	model.phase = GameModel.Phase.GAME_OVER
 	var p0 := model.players[0]
 	var p1 := model.players[1]
+	if not model.deck.is_empty() or not p0.hand.is_empty() or not p1.hand.is_empty():
+		return
+	if model.trick.is_active or not model.trick.plays.is_empty() or not _has_full_captured_deck():
+		return
+
 	var s0 := p0.score()
 	var s1 := p1.score()
+	if s0 + s1 != 80:
+		return
+
+	model.phase = GameModel.Phase.GAME_OVER
 	var winner_index := -1
 	if s0 > s1:
 		winner_index = 0

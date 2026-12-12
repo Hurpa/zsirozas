@@ -51,44 +51,45 @@ jóváhagyásával.
 
 ### Játékszabályok tesztelése
 
-- [ ] A 32 lapos pakli ellenőrzése.
-- [ ] A lapok egyediségének ellenőrzése.
-- [ ] Osztás és kezdő játékos ellenőrzése.
-- [ ] Szabályos és szabálytalan lapkijátszás.
-- [ ] Egyszerű ütés ellenőrzése.
-- [ ] Azonos rangú lapok fogásának ellenőrzése.
-- [ ] Hetessel történő fogás ellenőrzése.
-- [ ] Hetes hívásának speciális esete.
-- [ ] Az eredeti hívott rang megőrzése.
-- [ ] Több lapváltásból álló párbaj.
-- [ ] Párbaj önkéntes átengedése.
+- [x] A 32 lapos pakli ellenőrzése.
+- [x] A lapok egyediségének ellenőrzése.
+- [x] Osztás és kezdő játékos ellenőrzése.
+- [x] Szabályos és szabálytalan lapkijátszás.
+- [x] Egyszerű ütés ellenőrzése.
+- [x] Azonos rangú lapok fogásának ellenőrzése.
+- [x] Hetessel történő fogás ellenőrzése.
+- [x] Hetes hívásának speciális esete.
+- [x] Az eredeti hívott rang megőrzése.
+- [x] Több lapváltásból álló párbaj.
+- [x] Párbaj önkéntes átengedése.
 - [ ] Kötelező válaszadás ellenőrzése.
-- [ ] Húzási sorrend ellenőrzése.
-- [ ] A talon kiürülésének ellenőrzése.
-- [ ] A következő hívó meghatározása.
-- [ ] Pontszámítás ellenőrzése.
-- [ ] 40–40 pontos eredmény kezelése.
+- [x] Húzási sorrend ellenőrzése.
+- [x] A talon kiürülésének ellenőrzése.
+- [x] A következő hívó meghatározása.
+- [x] Pontszámítás ellenőrzése.
+- [x] 40–40 pontos eredmény kezelése.
 - [ ] Kopasz győzelem ellenőrzése.
 - [ ] Csupasz győzelem ellenőrzése.
 - [ ] A lapok számának megőrzése.
 - [ ] A lezárt ütések utáni azonos kézméret.
-- [ ] A mérkőzés szabályos befejezése.
-- [ ] A 80 pontos összpontszám ellenőrzése.
+- [x] A mérkőzés szabályos befejezése.
+- [x] A 80 pontos összpontszám ellenőrzése.
 
 ## 5. Játéklogika stabilizálása
 
 ### 2. mérföldkő – Stabil játékmotor
 
-- [ ] A megmaradt lapok automatikus jóváírásának
+- [x] A megmaradt lapok automatikus jóváírásának
       eltávolítása.
-- [ ] A mérkőzés befejezési feltételeinek javítása.
-- [ ] Hibás játékállapotok felismerése.
-- [ ] A decide_continue() inicializálás előtti
+- [x] A mérkőzés befejezési feltételeinek javítása.
+- [x] Eltérő kézméretű hibás játékállapot felismerése és leállítása.
+- [ ] Egyéb hibás játékállapotok felismerésének teljes körű ellenőrzése.
+- [x] A decide_continue() inicializálás előtti
       meghívásának vizsgálata és kezelése.
 - [ ] A GAME_RULES.md és a játéklogika egyezésének
       ellenőrzése.
-- [ ] Az összes kapcsolódó teszt sikeres futtatása.
-- [ ] Teljes mérkőzések manuális tesztelése.
+- [x] Az összes kapcsolódó teszt sikeres futtatása.
+- [x] Teljes mérkőzések manuális tesztelése.
 - [ ] A README.md játékszabályainak aktualizálása.
 
 ## 6. Felhasználói felület
@@ -106,6 +107,19 @@ jóváhagyásával.
 - [ ] Különböző ablakméretek és felbontások tesztelése.
 - [ ] A menük és kezelőelemek egységesítése.
 - [ ] A helyi kétjátékos mód teljes tesztelése.
+
+### Ismert megjelenítési problémák
+
+- [ ] Új mérkőzés indításakor jelentkező pillanatnyi villódzás/csíkozódás kivizsgálása és javítása.
+  - Mindkét játékos kezdésekor jelentkezik, későbbi játékosváltásokkor nem.
+  - A Godot szerkesztőn kívül is reprodukálható, Forward+ és Compatibility renderelővel egyaránt.
+  - Bekapcsolt VSync mellett a 30 és 60 FPS-es korlátozás sem szünteti meg.
+  - Kikapcsolt VSync mellett nem jelentkezett; ez kerülőmegoldás, nem igazolt kiváltó ok.
+  - Vizsgálandó a jelenetváltás, a grafikus inicializálás és a megjelenítési szinkronizáció kapcsolata.
+  - Tesztkörnyezet: Linux Mint, X11, NVIDIA GTX 1660 SUPER, NVIDIA 595.112.07, Godot 4.7.
+  - Ideiglenes kerülőmegoldás: `godot --path . --disable-vsync --max-fps 60`.
+- [ ] Érvénytelen játékállapot esetén egyértelmű felhasználói hibajelzés kialakítása.
+  - Az eltérő kézméretű hibás állapotban a vezérlő jelenleg a DRAWING fázisban állítja meg a játékot, külön felhasználói hibajelzés nélkül.
 
 ## 7. Számítógépes ellenfél
 

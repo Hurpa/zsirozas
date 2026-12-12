@@ -47,6 +47,8 @@ func _run() -> void:
 		"T003 – Hetes és párbaj": _test_sevens_and_duel,
 		"T004 – Húzási sorrend": _test_draw_order,
 		"T005 – Szabályos befejezés": _test_full_game,
+		"T006 – Hibás játékállapot és automatikus lapjóváírás": _test_invalid_end_state,
+		"T007 – Inicializálás előtti függvényhívás": _test_continue_before_initialization,
 	}
 	var passed := 0
 	for title: String in groups:
@@ -339,4 +341,51 @@ func _test_full_game() -> bool:
 	_expect(results[0].get("scores") == [40, 40], "A rögzített leosztás eredménye 40–40 kell legyen.")
 	_expect(winners.back() == 1 and results[0].get("winner_index") == winners.back(),
 		"40–40-nél az utolsó ütés nyertesének kell győznie.")
+	return true
+
+
+func _test_invalid_end_state() -> bool:
+	var lead := _card(Rank.KING)
+	var reply := _card(Rank.EIGHT)
+	var unplayed := _card(Rank.ACE)
+	# Egy teljes lapváltás után csak a válaszoló kezében marad lap.
+	var controller := _fixture([lead], [reply, unplayed], [])
+	var model := controller.model
+	var results: Array[Dictionary] = []
+	controller.game_over.connect(func(result: Dictionary) -> void: results.append(result))
+
+	if not _play(controller, 0, lead) or not _play(controller, 1, reply):
+		return false
+	_expect(model.deck.is_empty() and not model.trick.is_active and model.players[0].hand.is_empty(),
+		"Az ütésnek le kell zárulnia üres talon és kiürült hívói kéz mellett.")
+	_expect(model.players[1].hand.has(unplayed)
+		and not model.players[0].captured.has(unplayed) and not model.players[1].captured.has(unplayed),
+		"A kijátszatlan ásznak a kézben kell maradnia, és nem kerülhet a vitt lapok közé.")
+	_expect(model.players[0].score() == 0 and model.players[1].score() == 0,
+		"A kijátszatlan ászért nem jár pont.")
+	_expect(model.phase != Phase.GAME_OVER and results.is_empty(),
+		"Hibás játékállapotból nem következhet szabályos mérkőzésbefejezés.")
+	for result in results:
+		_expect(result.get("winner_index", -1) == -1,
+			"Hibás játékállapotban nem hirdethető győztes. Kihirdetett játékosindex: %s."
+			% result.get("winner_index"))
+	return true
+
+
+func _test_continue_before_initialization() -> bool:
+	var controller := _controller()
+	var events: Array[String] = []
+	var record_event := func() -> void: events.append("játékmeneti esemény")
+	controller.hand_changed.connect(record_event.unbind(1))
+	controller.card_played.connect(record_event.unbind(3))
+	controller.trick_ended.connect(record_event.unbind(2))
+	controller.talon_changed.connect(record_event.unbind(1))
+	controller.scores_changed.connect(record_event)
+	controller.turn_changed.connect(record_event.unbind(2))
+	controller.game_over.connect(record_event.unbind(1))
+
+	# A futtató a hívás közben naplózott futásidejű hibát is a csoporthoz rendeli.
+	controller.decide_continue(0, true)
+	_expect(controller.model == null and events.is_empty(),
+		"Az inicializálás előtti folytatás nem hozhat létre modellt és nem indíthat játékmeneti eseményt.")
 	return true
