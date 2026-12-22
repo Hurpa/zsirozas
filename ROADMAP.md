@@ -75,19 +75,19 @@ jóváhagyásával.
 - [x] A mérkőzés szabályos befejezése.
 - [x] A 80 pontos összpontszám ellenőrzése.
 
-A T001–T008 tesztcsoportok sikeresen lefutottak Godot 4.7 alatt (8/8, kilépési kód: 0). A lapok megmaradása és egyedisége a tesztelt stabil köztes állapotokban ellenőrzött.
+A T001–T011 tesztcsoportok sikeresen lefutottak Godot 4.7 alatt (11/11, kilépési kód: 0). A lapok megmaradása és egyedisége a tesztelt stabil köztes állapotokban ellenőrzött.
 
 ## 5. Játéklogika stabilizálása
 
-### 2. mérföldkő – Stabil játékmotor
+### 2. mérföldkő – Stabil játékmotor (teljesítve)
 
 - [x] A megmaradt lapok automatikus jóváírásának
       eltávolítása.
 - [x] A mérkőzés befejezési feltételeinek javítása.
 - [x] Eltérő kézméretű hibás játékállapot felismerése és leállítása.
-- [ ] Egyéb hibás játékállapotok felismerésének teljes körű ellenőrzése.
+- [x] Egyéb hibás játékállapotok célzott ellenőrzése: érvénytelen osztó- és játékosindex elutasítása (T009), sérült végpakli elutasítása (T011), valamint T006 és T007 bővítése.
 - [x] Az ütés lezárásakor jelentkező átmeneti lapduplikáció megszüntetése. A trick_ended és scores_changed jelzések előtt az ütés törlődik; a T005 mindkét jelzésnél ellenőrzi a 32 egyedi lap meglétét és az ütésenkénti pontszámfrissítést. Automatizált tesztek: 8/8; célzott manuális ellenőrzések: 8/8.
-- [ ] A signalokból indított műveletek biztonságának vizsgálata az AI és online mód előtt.
+- [x] Szinkron signalokból indított újrabelépés vizsgálata és elutasítása a három nyilvános vezérlési műveletben (T010).
 - [x] A decide_continue() inicializálás előtti
       meghívásának vizsgálata és kezelése.
 - [x] A GAME_RULES.md és a játéklogika egyezésének
@@ -96,12 +96,14 @@ A T001–T008 tesztcsoportok sikeresen lefutottak Godot 4.7 alatt (8/8, kilépé
 - [x] Teljes mérkőzések manuális tesztelése.
 - [x] A README.md játékszabályainak aktualizálása.
 
+A mérföldkő végső ellenőrzése: 11/11 automatizált tesztcsoport, 0 kilépési kód, 10/10 manuális ellenőrzés, sikeres git diff --check. A célzott vizsgálat nem teljes körű hibásállapot-védelem. A későbbi modellimport esetén külön validáció szükséges.
+
 ## 6. Felhasználói felület
 
 ### 3. mérföldkő – Stabil helyi kétjátékos mód
 
 - [ ] Az ütést lezáró utolsó lap megjelenítési
-      problémájának vizsgálata és javítása.
+      problémájának vizsgálata és javítása. A szinkron kijátszási és ütészáró jelzések miatt az utolsó lapnak nincs garantáltan külön megjelenített képkockája.
 - [ ] Az ütés nyertesének egyértelmű megjelenítése.
 - [ ] Az ütés lezárásának vizuális visszajelzése.
 - [ ] A játékosváltási képernyő ellenőrzése.
@@ -138,7 +140,7 @@ A T001–T008 tesztcsoportok sikeresen lefutottak Godot 4.7 alatt (8/8, kilépé
 - [ ] Választható nehézségi szintek vizsgálata.
 - [ ] Az AI információhoz való hozzáférésének
       korlátozása a szabályosan ismert adatokra.
-- [ ] Automatizált AI-tesztek.
+- [ ] Automatizált AI-tesztek. A jelzésre reagáló vezérlési műveleteket az aktuális művelet befejezése után kell indítani.
 - [ ] Ember és AI közötti mérkőzések tesztelése.
 - [ ] Egyjátékos mód integrálása a főmenübe.
 
@@ -167,7 +169,7 @@ a játéklogikát vagy a mérkőzés eredményét.
 - [ ] A kapcsolat létrehozásának megtervezése.
 - [ ] Szerver- és kliensszerepek meghatározása.
 - [ ] A hiteles játékállapot kezelése.
-- [ ] Játékállapot szinkronizálása.
+- [ ] Játékállapot szinkronizálása. Importált állapot esetén külön validáció szükséges; a szinkron jelzésből indított vezérlési műveleteket a jelenlegi védelem elutasítja.
 - [ ] Játékosok műveleteinek ellenőrzése.
 - [ ] Az ellenfél rejtett lapjainak védelme.
 - [ ] Kapcsolat megszakadásának kezelése.

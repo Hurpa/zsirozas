@@ -50,6 +50,9 @@ func _run() -> void:
 		"T006 – Hibás játékállapot és automatikus lapjóváírás": _test_invalid_end_state,
 		"T007 – Inicializálás előtti függvényhívás": _test_continue_before_initialization,
 		"T008 – Kopasz és csupasz győzelem": _test_victory_types,
+		"T009 – Érvénytelen osztó- és játékosindex": _test_invalid_player_indices,
+		"T010 – Újrabelépés jelzésből": _test_signal_reentry,
+		"T011 – Sérült végpakli": _test_corrupt_final_deck,
 	}
 	var passed := 0
 	for title: String in groups:
@@ -231,7 +234,7 @@ func _test_sevens_and_duel() -> bool:
 
 func _duel_snapshot(model: GameModel) -> Array:
 	return [
-		model.phase, model.active_player_index, model.trick.is_active, model.trick.leader_index,
+		model.phase, model.dealer_index, model.active_player_index, model.trick.is_active, model.trick.leader_index,
 		model.trick.original_rank, model.trick.plays.duplicate(true), model.deck.cards.duplicate(),
 		model.players[0].hand.duplicate(), model.players[1].hand.duplicate(),
 		model.players[0].captured.duplicate(), model.players[1].captured.duplicate(),
@@ -433,11 +436,17 @@ func _test_invalid_end_state() -> bool:
 		_expect(result.get("winner_index", -1) == -1,
 			"Hibás játékállapotban nem hirdethető győztes. Kihirdetett játékosindex: %s."
 			% result.get("winner_index"))
+	var before := _duel_snapshot(model)
+	var events := _gameplay_events(controller)
+	_expect(not controller.try_play_card(1, unplayed),
+		"Hibás állapotban a további lapkijátszást el kell utasítani.")
+	controller.decide_continue(0, true)
+	_expect(_duel_snapshot(model) == before and events.is_empty(),
+		"Hibás állapotban a további műveletek nem módosíthatnak állapotot és nem küldhetnek jelzést.")
 	return true
 
 
-func _test_continue_before_initialization() -> bool:
-	var controller := _controller()
+func _gameplay_events(controller: GameController) -> Array[String]:
 	var events: Array[String] = []
 	var record_event := func() -> void: events.append("játékmeneti esemény")
 	controller.hand_changed.connect(record_event.unbind(1))
@@ -447,9 +456,16 @@ func _test_continue_before_initialization() -> bool:
 	controller.scores_changed.connect(record_event)
 	controller.turn_changed.connect(record_event.unbind(2))
 	controller.game_over.connect(record_event.unbind(1))
+	return events
 
+
+func _test_continue_before_initialization() -> bool:
+	var controller := _controller()
+	var events := _gameplay_events(controller)
 	# A futtató a hívás közben naplózott futásidejű hibát is a csoporthoz rendeli.
 	controller.decide_continue(0, true)
+	_expect(not controller.try_play_card(0, _card(Rank.ACE)),
+		"Az inicializálás előtti kijátszást el kell utasítani.")
 	_expect(controller.model == null and events.is_empty(),
 		"Az inicializálás előtti folytatás nem hozhat létre modellt és nem indíthat játékmeneti eseményt.")
 	return true
@@ -512,4 +528,142 @@ func _play_victory_case(csupasz: bool) -> bool:
 		"%s – az első játékost kell győztesként kihirdetni 80–0-s eredménnyel." % context)
 	_expect(result.get("csupasz") == csupasz and result.get("kopasz") == not csupasz,
 		"%s – csak a leosztásnak megfelelő győzelmi jelző lehet igaz." % context)
+	return true
+
+
+func _test_invalid_player_indices() -> bool:
+	for invalid_index in [-1, 2]:
+		var fresh := GameModel.new()
+		var before := _duel_snapshot(fresh)
+		fresh.setup_new_hand(invalid_index)
+		_expect(_duel_snapshot(fresh) == before,
+			"Érvénytelen osztóindex (%d) nem inicializálhat leosztást." % invalid_index)
+
+		var lead := _card(Rank.KING)
+		var reply := _card(Rank.EIGHT)
+		var controller := _fixture([lead, _card(Rank.ACE)], [reply, _card(Rank.NINE)],
+			[_card(Rank.TEN), _card(Rank.TEN, Suit.HEART)])
+		if not _play(controller, 0, lead) or not _play(controller, 1, reply):
+			return false
+		if not _play(controller, 0, controller.model.players[0].hand[0]):
+			return false
+		var model := controller.model
+		before = _duel_snapshot(model)
+		model.setup_new_hand(invalid_index)
+		_expect(_duel_snapshot(model) == before,
+			"Érvénytelen osztóindex (%d) nem írhatja felül a folyamatban lévő leosztást." % invalid_index)
+
+		var hand_card := _card(Rank.TEN)
+		controller = _fixture([_card(Rank.ACE)], [hand_card], [])
+		model = controller.model
+		var events := _gameplay_events(controller)
+		model.active_player_index = invalid_index
+		before = _duel_snapshot(model)
+		_expect(not controller.try_play_card(invalid_index, hand_card),
+			"Érvénytelen játékosindex (%d) aktív indexként sem használható kijátszásra." % invalid_index)
+		_expect(_duel_snapshot(model) == before and events.is_empty(),
+			"Az elutasított kijátszásnak hatástalannak kell lennie.")
+	return true
+
+
+func _expect_blocked_reentry(controller: GameController, events: Array[String], context: String) -> void:
+	var model := controller.model
+	var before := _duel_snapshot(model)
+	var event_count := events.size()
+	var active_player := model.active_player_index
+	var card: CardData = model.players[active_player].hand.front()
+	controller.decide_continue(0, false)
+	_expect(controller.model == model and _duel_snapshot(model) == before and events.size() == event_count,
+		"%s – a beágyazott párbajdöntés megváltoztatta az állapotot vagy jelzést küldött." % context)
+	before = _duel_snapshot(model)
+	event_count = events.size()
+	_expect(not controller.try_play_card(active_player, card), "%s – a beágyazott kijátszás tiltott." % context)
+	_expect(controller.model == model and _duel_snapshot(model) == before and events.size() == event_count,
+		"%s – a beágyazott kijátszás megváltoztatta az állapotot vagy jelzést küldött." % context)
+	before = _duel_snapshot(model)
+	event_count = events.size()
+	controller.start_new_game()
+	_expect(controller.model == model and _duel_snapshot(model) == before and events.size() == event_count,
+		"%s – a beágyazott újrakezdés megváltoztatta az állapotot vagy jelzést küldött." % context)
+
+
+func _test_signal_reentry() -> bool:
+	var start := _controller()
+	var start_events := _gameplay_events(start)
+	var start_probe := [false]
+	start.turn_changed.connect(func(_player: int, _phase: int) -> void:
+		if not start_probe[0]:
+			start_probe[0] = true
+			_expect_blocked_reentry(start, start_events, "Osztás jelzése"))
+	seed(1010)
+	start.start_new_game()
+	var starter := start.model.active_player_index
+	_expect(start_probe[0], "Az osztás jelzésének futnia kell.")
+	_play(start, starter, start.model.players[starter].hand[0])
+
+	var lead := _card(Rank.KING)
+	var continuation := _card(Rank.KING, Suit.HEART)
+	var spare := _card(Rank.NINE)
+	var catch_1 := _card(Rank.SEVEN)
+	var catch_2 := _card(Rank.SEVEN, Suit.HEART)
+	for source: String in ["hívás", "válasz", "folytatás", "átengedés"]:
+		var wants_continue := source != "átengedés"
+		var controller := _fixture([lead, continuation, spare],
+			[catch_1, catch_2, _card(Rank.EIGHT)], [])
+		var events := _gameplay_events(controller)
+		var probe := [false]
+		controller.card_played.connect(func(player: int, _card_data: CardData, _extra: bool) -> void:
+			if source == "hívás" and player == 0 and not probe[0]:
+				probe[0] = true
+				_expect_blocked_reentry(controller, events, "Hívás jelzése"))
+		controller.turn_changed.connect(func(player: int, phase: int) -> void:
+			if source == "válasz" and phase == Phase.CONTINUE_DECISION and not probe[0]:
+				probe[0] = true
+				_expect_blocked_reentry(controller, events, "Válasz jelzése")
+			elif source == "folytatás" and player == 0 and phase == Phase.LEAD and not probe[0]:
+				probe[0] = true
+				_expect_blocked_reentry(controller, events, "Folytatás jelzése"))
+		controller.trick_ended.connect(func(_winner: int, _cards: Array) -> void:
+			if source == "átengedés" and not probe[0]:
+				probe[0] = true
+				_expect_blocked_reentry(controller, events, "Átengedés jelzése"))
+
+		if not _play(controller, 0, lead) or not _play(controller, 1, catch_1):
+			continue
+		_expect(not controller.try_play_card(0, spare),
+			"Párbajdöntés előtt a kijátszás tiltott.")
+		controller.decide_continue(0, wants_continue)
+		_expect(probe[0], "A vizsgált jelzésnek meg kell érkeznie: %s." % source)
+		if wants_continue:
+			_expect(not controller.try_play_card(0, spare),
+				"A folytatásban a nem fogó lap kijátszása tiltott.")
+			_play(controller, 0, continuation)
+			_play(controller, 1, catch_2)
+		else:
+			_play(controller, 1, catch_2)
+
+	var previous := start.model
+	start.start_new_game()
+	_expect(start.model != previous, "A következő önálló újrakezdést el kell fogadni.")
+	return true
+
+
+func _test_corrupt_final_deck() -> bool:
+	var deck := Deck.new()
+	var lead: CardData = deck.cards.pop_back()
+	var reply: CardData = deck.cards.pop_back()
+	var controller := _fixture([lead], [reply], [])
+	var model := controller.model
+	# A makk nyolcast egy második tök nyolcas helyettesíti. A darabszám és a pontszám egyezik.
+	deck.cards[1] = _card(Rank.EIGHT, Suit.BELL)
+	model.players[0].captured.assign(deck.cards)
+	var results: Array[Dictionary] = []
+	controller.game_over.connect(func(result: Dictionary) -> void: results.append(result))
+
+	if not _play(controller, 0, lead) or not _play(controller, 1, reply):
+		return false
+	_expect(model.players[0].captured.size() == 32 and model.players[0].score() == 80,
+		"A hibás végpakli darabszáma és összpontszáma egyezzen a szabályossal.")
+	_expect(model.phase != Phase.GAME_OVER and results.is_empty(),
+		"Hiányzó és duplikált lap esetén nem lehet szabályosan befejezni a mérkőzést.")
 	return true

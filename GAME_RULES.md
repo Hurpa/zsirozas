@@ -299,15 +299,17 @@ lap- vagy pontjóváírással elfedni.
 
 ## 16. Implementációs állapot
 
-A korábban ismert automatikus lapjóváírás és a mérkőzés
-befejezési feltételeinek hibája javításra került.
-A szabályos helyi játékmenet statikus ellenőrzése és a
-T001–T008 tesztcsoportok sikeres futtatása megtörtént.
+A játéklogika stabilizálásának tervezett ellenőrzései teljesültek.
+A korábban ismert automatikus lapjóváírás, a mérkőzés befejezési
+feltételeinek hibája és az ütészáró signaloknál jelentkező
+lapduplikáció javításra került. Az érvénytelen osztó- és
+játékosindexeket, valamint a szinkron signalokból indított
+beágyazott vezérlési műveleteket a játék elutasítja.
 
-A további technikai feladatokat és ismert korlátokat a
-ROADMAP.md tartalmazza. Az ütés lezárásakor kibocsátott
-signalok pillanatában jelentkező lapduplikáció javításra került.
-A signalokból indított műveletek biztonsága és az egyéb hibás
-állapotok kezelése további vizsgálatot igényel.
+A T001–T011 tesztcsoportok Godot 4.7 alatt sikeresen lefutottak
+(11/11, kilépési kód: 0). A végső manuális ellenőrzés 10/10 sikeres.
+Ez nem jelent minden elképzelhető hibás állapotot lefedő védelmet.
+A későbbi modellimport ellenőrzése és a megjelenítési hibák
+kezelése külön fejlesztési feladat; lásd ROADMAP.md.
 
 A fenti állapotjelentés nem módosítja a játékszabályokat.

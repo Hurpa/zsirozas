@@ -15,8 +15,12 @@ signal game_over(result: Dictionary)
 
 var model: GameModel
 var _last_trick_winner_index: int = -1
+var _operation_in_progress: bool = false
 
 func start_new_game() -> void:
+	if _operation_in_progress:
+		return
+	_operation_in_progress = true
 	model = GameModel.new()
 	var starting_dealer := randi() % 2
 	model.setup_new_hand(starting_dealer)
@@ -26,10 +30,13 @@ func start_new_game() -> void:
 	talon_changed.emit(model.deck.count())
 	scores_changed.emit()
 	turn_changed.emit(model.active_player_index, model.phase)
+	_operation_in_progress = false
 
 ## Megpróbál lapot játszani. Visszaadja, hogy sikerült-e (szabályos volt-e).
 func try_play_card(player_index: int, card: CardData) -> bool:
-	if model == null or model.phase == GameModel.Phase.GAME_OVER:
+	if _operation_in_progress or model == null or model.phase == GameModel.Phase.GAME_OVER:
+		return false
+	if player_index < 0 or player_index > 1:
 		return false
 	if player_index != model.active_player_index:
 		return false
@@ -37,27 +44,30 @@ func try_play_card(player_index: int, card: CardData) -> bool:
 	if not player.has_card(card):
 		return false
 
+	_operation_in_progress = true
+	var played := false
 	match model.phase:
 		GameModel.Phase.LEAD:
-			return _play_lead(player, card)
+			played = _play_lead(player, card)
 		GameModel.Phase.FOLLOW:
-			return _play_follow(player, card)
-		_:
-			return false
+			played = _play_follow(player, card)
+	_operation_in_progress = false
+	return played
 
 ## A vezető dönt: folytatja-e a több körös ütést, vagy elengedi.
 func decide_continue(leader_index: int, wants_continue: bool) -> void:
-	if model == null or model.phase != GameModel.Phase.CONTINUE_DECISION:
+	if _operation_in_progress or model == null or model.phase != GameModel.Phase.CONTINUE_DECISION:
 		return
 	if leader_index != model.trick.leader_index:
 		return
-	if not wants_continue:
-		var winner_index := model.trick.current_winner_index()
-		_end_trick(winner_index)
-		return
-	model.active_player_index = leader_index
-	model.phase = GameModel.Phase.LEAD
-	turn_changed.emit(leader_index, model.phase)
+	_operation_in_progress = true
+	if wants_continue:
+		model.active_player_index = leader_index
+		model.phase = GameModel.Phase.LEAD
+		turn_changed.emit(leader_index, model.phase)
+	else:
+		_end_trick(model.trick.current_winner_index())
+	_operation_in_progress = false
 
 func _play_lead(player: PlayerModel, card: CardData) -> bool:
 	var is_continuation := model.trick.is_active

@@ -84,9 +84,11 @@ A natív GDScript tesztcsomag külső tesztkeretrendszer nélkül futtatható:
 godot --headless --path . --script res://tests/run_tests.gd
 ```
 
-A legutóbbi fejlesztői futtatás eredménye: T001–T008, 8/8 sikeres tesztcsoport, 0 kilépési kód. A tesztek többek között a paklit, a lapkijátszást, a párbajt, a húzást, a mérkőzés végét, a játékállapot-invariánsokat és a győzelmi minősítéseket ellenőrzik. Ez nem jelent minden lehetséges állapotot lefedő tesztelést.
+A legutóbbi fejlesztői futtatás eredménye: T001–T011, 11/11 sikeres tesztcsoport, 0 kilépési kód. A tesztek többek között a paklit, a lapkijátszást, a párbajt, a húzást, a mérkőzés végét, a játékállapot-invariánsokat és a győzelmi minősítéseket ellenőrzik. Ez nem jelent minden lehetséges állapotot lefedő tesztelést.
 
 A T005 az ütés lezárásakor a `trick_ended` és `scores_changed` jelzések pillanatában is ellenőrzi a 32 lap meglétét és egyediségét. A javítás után a célzott manuális ellenőrzések is sikeresek voltak (8/8).
+
+A T009 az érvénytelen osztó- és játékosindexeket, a T010 a szinkron signalokból indított újrabelépés elutasítását és a szabályos folytatást, a T011 a sérült végpakli elutasítását ellenőrzi. A végső manuális ellenőrzés 10/10 sikeres volt. A 2. mérföldkő tervezett ellenőrzései teljesültek.
 
 ## Ismert korlátok
 
@@ -94,12 +96,13 @@ A T005 az ütés lezárásakor a `trick_ended` és `scores_changed` jelzések pi
 - Nincs lapmozgási animáció vagy hang.
 - Új mérkőzés indításakor egyes grafikus környezetekben pillanatnyi villódzás jelentkezhet. A kiváltó ok nem ismert. A tesztelt környezetben működő kerülőmegoldás: `godot --path . --disable-vsync --max-fps 60`.
 - Hibás játékállapot esetén a vezérlő leállíthatja a játékmenetet külön felhasználói hibajelzés nélkül.
-- A signalokból indított műveletek biztonságának vizsgálata az AI és online mód előtt még hátravan.
+- Az ütést lezáró utolsó lapnak nincs garantáltan külön megjelenített képkockája; javítása a 3. mérföldkő feladata.
+- A szinkron signalokból indított beágyazott vezérlési műveleteket a vezérlő elutasítja. A későbbi AI- és online műveleteket az aktuális művelet befejezése után kell indítani. A védelem nem helyettesíti a későbbi modellimport ellenőrzését.
 
 ## Fejlesztési ütemterv
 
 A részletes feladatokat a [ROADMAP.md](ROADMAP.md) tartalmazza. A fejlesztési irányelveket az [AGENTS.md](AGENTS.md) rögzíti.
 
-A következő fő célok: a játéklogika stabilizálásának lezárása, a helyi felhasználói felület javítása, számítógépes ellenfél, vizuális és hangélmény, online kétjátékos mód, stabil kiadás.
+A következő fő célok: a helyi felhasználói felület javítása, számítógépes ellenfél, vizuális és hangélmény, online kétjátékos mód, stabil kiadás.
 
 Négyszemélyes mód, több leosztásos mérkőzés és külön meccspontozási rendszer jelenleg nem tervezett.

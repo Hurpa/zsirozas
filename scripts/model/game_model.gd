@@ -26,6 +26,8 @@ func _init() -> void:
 	trick = TrickState.new()
 
 func setup_new_hand(p_dealer_index: int) -> void:
+	if p_dealer_index < 0 or p_dealer_index > 1:
+		return
 	dealer_index = p_dealer_index
 	deck.build_full_deck()
 	deck.shuffle_deck()
