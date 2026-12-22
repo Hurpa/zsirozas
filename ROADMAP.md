@@ -86,7 +86,8 @@ A T001–T008 tesztcsoportok sikeresen lefutottak Godot 4.7 alatt (8/8, kilépé
 - [x] A mérkőzés befejezési feltételeinek javítása.
 - [x] Eltérő kézméretű hibás játékállapot felismerése és leállítása.
 - [ ] Egyéb hibás játékállapotok felismerésének teljes körű ellenőrzése.
-- [ ] Az ütés lezárásának állapotátmenete és a signalok sorrendjének rendezése az AI és online mód előtt. A trick_ended és scores_changed jelzések idején a vitt lapok még az ütés adatszerkezetében is szerepelnek; a stabil állapotban ez megszűnik. Vizsgálandó a signalokból indított műveletek biztonsága is.
+- [x] Az ütés lezárásakor jelentkező átmeneti lapduplikáció megszüntetése. A trick_ended és scores_changed jelzések előtt az ütés törlődik; a T005 mindkét jelzésnél ellenőrzi a 32 egyedi lap meglétét és az ütésenkénti pontszámfrissítést. Automatizált tesztek: 8/8; célzott manuális ellenőrzések: 8/8.
+- [ ] A signalokból indított műveletek biztonságának vizsgálata az AI és online mód előtt.
 - [x] A decide_continue() inicializálás előtti
       meghívásának vizsgálata és kezelése.
 - [x] A GAME_RULES.md és a játéklogika egyezésének

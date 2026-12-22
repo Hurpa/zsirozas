@@ -356,6 +356,7 @@ func _test_full_game() -> bool:
 	var model := controller.model
 	var played: Array[CardData] = []
 	var winners: Array[int] = []
+	var score_updates: Array[int] = []
 	var results: Array[Dictionary] = []
 	_expect_full_deck_in_state(model, "Osztás után")
 	controller.card_played.connect(func(_player: int, card: CardData, _continuation: bool) -> void:
@@ -363,8 +364,12 @@ func _test_full_game() -> bool:
 		_expect_full_deck_in_state(model, "A(z) %d. kijátszás után" % played.size()))
 	controller.trick_ended.connect(func(winner: int, _cards: Array) -> void:
 		winners.append(winner)
+		_expect_full_deck_in_state(model, "trick_ended, %d. ütés" % winners.size())
 		_expect(model.players[0].hand.size() == model.players[1].hand.size(),
 			"A(z) %d. ütés lezárásakor, húzás előtt egyeznie kell a kézméreteknek." % winners.size()))
+	controller.scores_changed.connect(func() -> void:
+		score_updates.append(winners.size())
+		_expect_full_deck_in_state(model, "scores_changed, %d. ütés" % winners.size()))
 	controller.game_over.connect(func(result: Dictionary) -> void: results.append(result))
 
 	for i in range(first.size()):
@@ -376,7 +381,6 @@ func _test_full_game() -> bool:
 				return false
 		_expect(model.players[0].hand.size() == model.players[1].hand.size(),
 			"Egyeznie kell a kézméreteknek a(z) %d. ütés után." % (i + 1))
-		# A trick_ended jelzéskor a vitt lapok még az asztalon is szerepelnek.
 		_expect_full_deck_in_state(model, "A(z) %d. ütés lezárása után" % (i + 1))
 		if i < first.size() - 1:
 			_expect(results.is_empty() and model.phase == Phase.LEAD,
@@ -394,6 +398,7 @@ func _test_full_game() -> bool:
 		"A vitt lapok között a pakli mind a 32 lapjának pontosan egyszer kell szerepelnie.")
 	_expect(model.players[0].score() + model.players[1].score() == 80,
 		"Az összpontszámnak 80-nak kell lennie.")
+	_expect(score_updates == range(1, 17), "Minden ütéshez pontosan egy pontszámfrissítés szükséges.")
 	if not _expect(results.size() == 1 and winners.size() == 16,
 			"Pontosan 16 ütésnek és egy eredményközlésnek kell történnie."):
 		return false

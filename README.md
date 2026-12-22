@@ -86,13 +86,15 @@ godot --headless --path . --script res://tests/run_tests.gd
 
 A legutóbbi fejlesztői futtatás eredménye: T001–T008, 8/8 sikeres tesztcsoport, 0 kilépési kód. A tesztek többek között a paklit, a lapkijátszást, a párbajt, a húzást, a mérkőzés végét, a játékállapot-invariánsokat és a győzelmi minősítéseket ellenőrzik. Ez nem jelent minden lehetséges állapotot lefedő tesztelést.
 
+A T005 az ütés lezárásakor a `trick_ended` és `scores_changed` jelzések pillanatában is ellenőrzi a 32 lap meglétét és egyediségét. A javítás után a célzott manuális ellenőrzések is sikeresek voltak (8/8).
+
 ## Ismert korlátok
 
 - Jelenleg csak helyi kétjátékos mód érhető el; AI és online mód tervezett.
 - Nincs lapmozgási animáció vagy hang.
 - Új mérkőzés indításakor egyes grafikus környezetekben pillanatnyi villódzás jelentkezhet. A kiváltó ok nem ismert. A tesztelt környezetben működő kerülőmegoldás: `godot --path . --disable-vsync --max-fps 60`.
 - Hibás játékállapot esetén a vezérlő leállíthatja a játékmenetet külön felhasználói hibajelzés nélkül.
-- Az ütés lezárásakor kibocsátott signalok átmeneti állapotának rendezése későbbi feladat.
+- A signalokból indított műveletek biztonságának vizsgálata az AI és online mód előtt még hátravan.
 
 ## Fejlesztési ütemterv
 

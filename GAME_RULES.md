@@ -306,7 +306,8 @@ T001–T008 tesztcsoportok sikeres futtatása megtörtént.
 
 A további technikai feladatokat és ismert korlátokat a
 ROADMAP.md tartalmazza. Az ütés lezárásakor kibocsátott
-signalok átmeneti állapota és az egyéb hibás állapotok
-kezelése további vizsgálatot igényel.
+signalok pillanatában jelentkező lapduplikáció javításra került.
+A signalokból indított műveletek biztonsága és az egyéb hibás
+állapotok kezelése további vizsgálatot igényel.
 
 A fenti állapotjelentés nem módosítja a játékszabályokat.

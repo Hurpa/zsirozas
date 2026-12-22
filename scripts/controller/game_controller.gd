@@ -114,9 +114,9 @@ func _end_trick(winner_index: int) -> void:
 	var collected: Array[CardData] = model.trick.all_cards()
 	model.players[winner_index].add_captured(collected)
 	_last_trick_winner_index = winner_index
+	model.trick.reset()
 	trick_ended.emit(winner_index, collected)
 	scores_changed.emit()
-	model.trick.reset()
 	_draw_phase(winner_index)
 
 func _draw_phase(winner_index: int) -> void:
