@@ -297,29 +297,16 @@ után hibás játékállapotnak minősül.
 A hibás játékállapotot nem szabad automatikus
 lap- vagy pontjóváírással elfedni.
 
-## 16. A jelenlegi implementáció ismert eltérései
+## 16. Implementációs állapot
 
-A korábbi statikus forráskód-elemzés alapján
-a jelenlegi implementáció eltérhet a végleges
-szabályoktól az alábbi pontokon:
+A korábban ismert automatikus lapjóváírás és a mérkőzés
+befejezési feltételeinek hibája javításra került.
+A szabályos helyi játékmenet statikus ellenőrzése és a
+T001–T008 tesztcsoportok sikeres futtatása megtörtént.
 
-- A mérkőzés befejezéséhez jelenleg elegendő
-  lehet az egyik játékos kezének kiürülése,
-  amennyiben a talon üres.
-- A program automatikusan jóváírhatja
-  a másik játékos kezében maradt lapokat.
+A további technikai feladatokat és ismert korlátokat a
+ROADMAP.md tartalmazza. Az ütés lezárásakor kibocsátott
+signalok átmeneti állapota és az egyéb hibás állapotok
+kezelése további vizsgálatot igényel.
 
-Szükséges módosítások:
-
-- A megmaradt lapok automatikus jóváírásának
-  eltávolítása.
-- A mérkőzés befejezési feltételeinek javítása.
-- A játékállapot-követelmények ellenőrzése.
-- A vonatkozó automatizált tesztek elkészítése.
-
-Ezeket a módosításokat külön fejlesztési
-feladatként kell végrehajtani.
-
-A dokumentum létrehozása önmagában nem
-jelenti a forráskód módosítását vagy a
-játékszabályok működésének igazolását.
+A fenti állapotjelentés nem módosítja a játékszabályokat.

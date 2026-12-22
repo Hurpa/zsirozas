@@ -41,7 +41,7 @@ jóváhagyásával.
 
 ## 4. Automatizált tesztelés
 
-### 1. mérföldkő – Tesztelési alapok
+### 1. mérföldkő – Tesztelési alapok (teljesítve)
 
 - [x] A meglévő játéklogika tesztelhetőségének vizsgálata.
 - [x] Megfelelő tesztelési megoldás kiválasztása.
@@ -62,18 +62,20 @@ jóváhagyásával.
 - [x] Az eredeti hívott rang megőrzése.
 - [x] Több lapváltásból álló párbaj.
 - [x] Párbaj önkéntes átengedése.
-- [ ] Kötelező válaszadás ellenőrzése.
+- [x] Kötelező válaszadás ellenőrzése.
 - [x] Húzási sorrend ellenőrzése.
 - [x] A talon kiürülésének ellenőrzése.
 - [x] A következő hívó meghatározása.
 - [x] Pontszámítás ellenőrzése.
 - [x] 40–40 pontos eredmény kezelése.
-- [ ] Kopasz győzelem ellenőrzése.
-- [ ] Csupasz győzelem ellenőrzése.
-- [ ] A lapok számának megőrzése.
-- [ ] A lezárt ütések utáni azonos kézméret.
+- [x] Kopasz győzelem ellenőrzése.
+- [x] Csupasz győzelem ellenőrzése.
+- [x] A lapok számának megőrzése.
+- [x] A lezárt ütések utáni azonos kézméret.
 - [x] A mérkőzés szabályos befejezése.
 - [x] A 80 pontos összpontszám ellenőrzése.
+
+A T001–T008 tesztcsoportok sikeresen lefutottak Godot 4.7 alatt (8/8, kilépési kód: 0). A lapok megmaradása és egyedisége a tesztelt stabil köztes állapotokban ellenőrzött.
 
 ## 5. Játéklogika stabilizálása
 
@@ -84,13 +86,14 @@ jóváhagyásával.
 - [x] A mérkőzés befejezési feltételeinek javítása.
 - [x] Eltérő kézméretű hibás játékállapot felismerése és leállítása.
 - [ ] Egyéb hibás játékállapotok felismerésének teljes körű ellenőrzése.
+- [ ] Az ütés lezárásának állapotátmenete és a signalok sorrendjének rendezése az AI és online mód előtt. A trick_ended és scores_changed jelzések idején a vitt lapok még az ütés adatszerkezetében is szerepelnek; a stabil állapotban ez megszűnik. Vizsgálandó a signalokból indított műveletek biztonsága is.
 - [x] A decide_continue() inicializálás előtti
       meghívásának vizsgálata és kezelése.
-- [ ] A GAME_RULES.md és a játéklogika egyezésének
-      ellenőrzése.
+- [x] A GAME_RULES.md és a játéklogika egyezésének
+      ellenőrzése a szabályos helyi játékmenetben (statikus vizsgálat és meglévő tesztek alapján).
 - [x] Az összes kapcsolódó teszt sikeres futtatása.
 - [x] Teljes mérkőzések manuális tesztelése.
-- [ ] A README.md játékszabályainak aktualizálása.
+- [x] A README.md játékszabályainak aktualizálása.
 
 ## 6. Felhasználói felület
 

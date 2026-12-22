@@ -1,32 +1,37 @@
-# Zsírozás (Godot 4.7.2, MVC)
+# Zsírozás (Godot 4.7, MVC)
 
-Magyar "Zsírozás" / "Zsír" kártyajáték 2 emberi játékosra, ugyanazon a
-gépen ("pass & play"). Szabályok forrása:
-https://www.pagat.com/sedma/zsirozas.html
+Magyar Zsírozás / Zsír kártyajáték két emberi játékos számára, egy eszközön (hotseat, pass & play).
+
+A projekt hivatalos szabályait a [GAME_RULES.md](GAME_RULES.md) tartalmazza. Eredeti szabályforrás: https://www.pagat.com/sedma/zsirozas.html.
 
 ## Futtatás
 
-1. Nyisd meg a `zsirozas` mappát a Godot 4.7.2 szerkesztőben (Import ->
-   válaszd ki a `project.godot` fájlt).
-2. F5 vagy a Play gomb.
-3. A főmenüből indítsd az "Új játék"-ot.
+1. Importáld a `project.godot` fájlt a Godot 4.7 szerkesztőbe.
+2. Indítsd el a játékot az F5 billentyűvel vagy a Play gombbal.
+3. A főmenüben válaszd az Új játék lehetőséget.
 
-## Játékmenet / kezelőfelület
+Parancssorból a projekt gyökérkönyvtárában: `godot --path .`.
 
-- **Húzd-és-ejtsd**: a saját (alul, nyitva látszó) lapjaidat az asztal
-  közepére kell húznod a kijátszáshoz.
-- **Adatvédelmi képernyő ("Felfedés" gomb)**: amikor a másik játékoson
-  a sor, egy takaró képernyő jelenik meg - add tovább a gépet, és a
-  soron következő játékos nyomja meg a Felfedés gombot, hogy lássa a
-  saját lapjait.
-- **"Folytatod?" gombpár**: ha az ellenfeled ütné az asztalon lévő
-  lapokat, de neked van még illeszkedő rangú lapod (vagy hetesed),
-  eldöntheted: folytatod-e az ütést (Igen - utána húzd be a megfelelő
-  lapot), vagy engeded az ellenfélnek (Nem).
-- A talonból húzás automatikus az ütés után (mindenki négy lapra
-  egészül ki, az ütés győztesével kezdve).
-- Egy leosztás a teljes pakli elfogyásáig tart, utána a több zsírt
-  (ász/tízes) szerző fél nyer (40-40-nél az utolsó ütés győztese dönt).
+## Játékszabályok röviden
+
+- Egy mérkőzés egyetlen leosztásból áll, 32 lapos magyar kártyával.
+- Az osztó véletlenszerűen kerül kiválasztásra. Mindkét játékos négy lapot kap, a talonban 24 lap marad. Az osztó ellenfele kezd.
+- A hívó bármelyik saját lapját kijátszhatja. A válaszoló köteles válaszolni, de nincs színkövetési vagy fogási kötelezettség.
+- Az eredeti hívott ranggal egyező lap vagy hetes fog. Hetes hívásakor csak hetes fog. Az eredeti rang a párbaj alatt változatlan.
+- Ha a válaszoló fog, a hívó folytathatja a párbajt fogó lappal, amennyiben rendelkezik ilyennel és a válaszolónak is maradt lapja. A folytatás nem kötelező. Minden folytatásra válaszolni kell.
+- Ha a válaszoló nem fog, a hívó nyer. Ha a válaszoló fog és a hívó nem folytatja vagy nem folytathatja, a válaszoló nyer. A nyertes az ütés összes lapját elviszi.
+- Lezárt ütés után a nyertessel kezdve, egyesével felváltva húznak négy lapig vagy a talon kiürüléséig. A nyertes lesz a következő hívó.
+- Az ász és a tízes 10 pontot ér, minden más lap 0 pontot. A teljes pakli 80 pontot ér.
+- A mérkőzés akkor ér véget, ha a talon és mindkét kéz üres, nincs nyitott ütés, és mind a 32 egyedi lap a vitt lapok között található. A megmaradt lapok automatikus jóváírása tilos.
+- A több pontot szerző játékos nyer. 40–40 esetén az utolsó ütés nyertese győz.
+- Kopasz: 80 pont, de az ellenfél is vitt lapot. Csupasz: mind a 32 lap megszerzése. A két minősítés kizárja egymást.
+
+## Kezelőfelület
+
+- Húzd a saját, alul látható lapodat az asztal közepére.
+- Játékosváltáskor add át a gépet, majd a soron következő játékos nyomja meg a Felfedés gombot.
+- A Folytatod? kérdésnél az Igen választás után fogásra alkalmas lapot kell kijátszani; a Nem átengedi az ütést.
+- A talonból húzás automatikus.
 
 ## Architektúra (MVC)
 
@@ -66,33 +71,33 @@ scenes/
 assets/cards/    <- 32 lap + hátlap, forrás:
   https://github.com/tomasdrus/hungarian-playing-cards (cards-medium,
   181x293px, átlátszó PNG). FONTOS: a repo-ban nincs feltüntetve
-  explicit licenc - saját, nem kereskedelmi célú projekthez rendben
-  van, de nyilvános megjelentetés előtt érdemes utánajárni / a
-  szerzőt megkeresni.
+  explicit licenc az eredeti README szerint. A felhasználási
+  és terjesztési jogosultságot tisztázni kell a szerzővel;
+  a licenc jelen vizsgálat során nem lett ellenőrizve.
 ```
 
-## Ismert korlátok / amit még nem tud
+## Automatizált tesztelés
 
-- Csak 2 emberi játékos, ugyanazon a gépen (pass & play). Nincs AI, és
-  nincs hálózati/online mód.
-- Nincs 4 fős / párosos mód (a szabályokban szereplő "üss!" / "ne
-  üss!" / "zsírt!" / "ne zsírt!" jelzések így nem relevánsak még).
-- Egy meccs = egy leosztás (nincs többfordulós 5/10 pontig tartó
-  meccs-rendszer, bár a `GameController._finish_hand()` már
-  kiszámolja a kopasz/csupasz eredményt is, erre könnyen ráépíthető).
-- Nincs animáció a lapmozgásra (azonnal a célra ugranak), nincs hang.
+A natív GDScript tesztcsomag külső tesztkeretrendszer nélkül futtatható:
 
-## Roadmap (a beszélgetés alapján)
+```bash
+godot --headless --path . --script res://tests/run_tests.gd
+```
 
-1. 4 fős / páros mód: a `GameModel` és `GameController` már 2
-   játékossal dolgozik `players: Array[PlayerModel]` formában és
-   `opponent_index()`-szel - ezt kell 4 főre és csapat-logikára
-   (`team_of(player_index)`) bővíteni, plusz be kell vezetni az "üss!"
-   / "zsírt!" jelzéseket parterek között.
-2. AI ellenfél: mivel a Controller sosem tudja, hogy egy adott
-   `PlayerModel` mögött ember vagy gép áll (csak `try_play_card` /
-   `decide_continue` hívásokat kap), egy külön `AIPlayer` osztály
-   könnyen "helyettesítheti" az emberi inputot ugyanazon az API-n
-   keresztül - nem kell a Controller-t átírni.
-3. Többfordulós meccs 5 (vagy 10) pontig, pontszabály szerint
-   (40-70 pont = 1 pont, kopasz = 2 pont, csupasz = 3 pont).
+A legutóbbi fejlesztői futtatás eredménye: T001–T008, 8/8 sikeres tesztcsoport, 0 kilépési kód. A tesztek többek között a paklit, a lapkijátszást, a párbajt, a húzást, a mérkőzés végét, a játékállapot-invariánsokat és a győzelmi minősítéseket ellenőrzik. Ez nem jelent minden lehetséges állapotot lefedő tesztelést.
+
+## Ismert korlátok
+
+- Jelenleg csak helyi kétjátékos mód érhető el; AI és online mód tervezett.
+- Nincs lapmozgási animáció vagy hang.
+- Új mérkőzés indításakor egyes grafikus környezetekben pillanatnyi villódzás jelentkezhet. A kiváltó ok nem ismert. A tesztelt környezetben működő kerülőmegoldás: `godot --path . --disable-vsync --max-fps 60`.
+- Hibás játékállapot esetén a vezérlő leállíthatja a játékmenetet külön felhasználói hibajelzés nélkül.
+- Az ütés lezárásakor kibocsátott signalok átmeneti állapotának rendezése későbbi feladat.
+
+## Fejlesztési ütemterv
+
+A részletes feladatokat a [ROADMAP.md](ROADMAP.md) tartalmazza. A fejlesztési irányelveket az [AGENTS.md](AGENTS.md) rögzíti.
+
+A következő fő célok: a játéklogika stabilizálásának lezárása, a helyi felhasználói felület javítása, számítógépes ellenfél, vizuális és hangélmény, online kétjátékos mód, stabil kiadás.
+
+Négyszemélyes mód, több leosztásos mérkőzés és külön meccspontozási rendszer jelenleg nem tervezett.

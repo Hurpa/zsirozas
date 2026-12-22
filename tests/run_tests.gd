@@ -49,6 +49,7 @@ func _run() -> void:
 		"T005 – Szabályos befejezés": _test_full_game,
 		"T006 – Hibás játékállapot és automatikus lapjóváírás": _test_invalid_end_state,
 		"T007 – Inicializálás előtti függvényhívás": _test_continue_before_initialization,
+		"T008 – Kopasz és csupasz győzelem": _test_victory_types,
 	}
 	var passed := 0
 	for title: String in groups:
@@ -206,7 +207,11 @@ func _test_sevens_and_duel() -> bool:
 	var replies := [seven, second_king, fourth_king]
 	var table: Array[CardData] = []
 	for round_index in range(3):
-		if not _play(controller, 0, leads[round_index]) or not _play(controller, 1, replies[round_index]):
+		if not _play(controller, 0, leads[round_index]):
+			return false
+		if round_index < 2:
+			_expect_required_reply(controller, leads[round_index + 1], round_index + 1)
+		if not _play(controller, 1, replies[round_index]):
 			return false
 		table.append(leads[round_index])
 		table.append(replies[round_index])
@@ -222,6 +227,30 @@ func _test_sevens_and_duel() -> bool:
 			controller.decide_continue(0, true)
 	# A hívó még folytathatna, ha a kezében marad fogó lap.
 	return _finish_duel(controller, table)
+
+
+func _duel_snapshot(model: GameModel) -> Array:
+	return [
+		model.phase, model.active_player_index, model.trick.is_active, model.trick.leader_index,
+		model.trick.original_rank, model.trick.plays.duplicate(true), model.deck.cards.duplicate(),
+		model.players[0].hand.duplicate(), model.players[1].hand.duplicate(),
+		model.players[0].captured.duplicate(), model.players[1].captured.duplicate(),
+	]
+
+
+func _expect_required_reply(controller: GameController, next_lead: CardData, exchange: int) -> void:
+	var model := controller.model
+	var context := "A(z) %d. lapváltásban" % exchange
+	_expect(model.phase == Phase.FOLLOW and model.active_player_index == 1 and model.trick.is_active,
+		"%s az ütés nyitva marad, és a válaszoló van soron." % context)
+	var before := _duel_snapshot(model)
+	_expect(not controller.try_play_card(0, next_lead),
+		"%s a hívó újabb kijátszását el kell utasítani." % context)
+	_expect(_duel_snapshot(model) == before,
+		"%s az elutasított kijátszásnak változatlanul kell hagynia a játékállapotot." % context)
+	controller.decide_continue(0, false)
+	_expect(_duel_snapshot(model) == before,
+		"%s a korai átengedésnek változatlanul kell hagynia a játékállapotot." % context)
 
 
 func _finish_duel(controller: GameController, table: Array[CardData]) -> bool:
@@ -273,6 +302,29 @@ func _test_draw_order() -> bool:
 	return true
 
 
+func _expect_full_deck_in_state(model: GameModel, context: String) -> void:
+	var cards: Array[CardData] = model.deck.cards + model.trick.all_cards()
+	for player in model.players:
+		cards.append_array(player.hand)
+		cards.append_array(player.captured)
+	_expect(cards.size() == 32, "%s – 32 lapnak kell lennie, ténylegesen %d van." % [context, cards.size()])
+
+	var counts := {}
+	for card in cards:
+		if not _expect(card != null, "%s – üres laphivatkozás." % context):
+			continue
+		var id := Vector2i(card.suit, card.rank)
+		if _expect(id.x in Suit.values() and id.y in Rank.values(),
+				"%s – érvénytelen lapazonosító %s." % [context, id]):
+			counts[id] = counts.get(id, 0) + 1
+	for suit in Suit.values():
+		for rank in Rank.values():
+			var count: int = counts.get(Vector2i(suit, rank), 0)
+			if count != 1:
+				_expect(false, "%s – %s előfordulásainak száma %d, az elvárt érték 1."
+					% [context, _card(rank, suit).to_display_string(), count])
+
+
 func _test_full_game() -> bool:
 	# A két tömb a játékosok előre rögzített lapjait tartalmazza, ütésenként.
 	var first: Array[CardData] = []
@@ -305,9 +357,14 @@ func _test_full_game() -> bool:
 	var played: Array[CardData] = []
 	var winners: Array[int] = []
 	var results: Array[Dictionary] = []
+	_expect_full_deck_in_state(model, "Osztás után")
 	controller.card_played.connect(func(_player: int, card: CardData, _continuation: bool) -> void:
-		played.append(card))
-	controller.trick_ended.connect(func(winner: int, _cards: Array) -> void: winners.append(winner))
+		played.append(card)
+		_expect_full_deck_in_state(model, "A(z) %d. kijátszás után" % played.size()))
+	controller.trick_ended.connect(func(winner: int, _cards: Array) -> void:
+		winners.append(winner)
+		_expect(model.players[0].hand.size() == model.players[1].hand.size(),
+			"A(z) %d. ütés lezárásakor, húzás előtt egyeznie kell a kézméreteknek." % winners.size()))
 	controller.game_over.connect(func(result: Dictionary) -> void: results.append(result))
 
 	for i in range(first.size()):
@@ -319,6 +376,8 @@ func _test_full_game() -> bool:
 				return false
 		_expect(model.players[0].hand.size() == model.players[1].hand.size(),
 			"Egyeznie kell a kézméreteknek a(z) %d. ütés után." % (i + 1))
+		# A trick_ended jelzéskor a vitt lapok még az asztalon is szerepelnek.
+		_expect_full_deck_in_state(model, "A(z) %d. ütés lezárása után" % (i + 1))
 		if i < first.size() - 1:
 			_expect(results.is_empty() and model.phase == Phase.LEAD,
 				"A mérkőzés túl korán ért véget, vagy az ütés nyitva maradt.")
@@ -388,4 +447,64 @@ func _test_continue_before_initialization() -> bool:
 	controller.decide_continue(0, true)
 	_expect(controller.model == null and events.is_empty(),
 		"Az inicializálás előtti folytatás nem hozhat létre modellt és nem indíthat játékmeneti eseményt.")
+	return true
+
+
+func _test_victory_types() -> bool:
+	var kopasz_completed := _play_victory_case(false)
+	var csupasz_completed := _play_victory_case(true)
+	return kopasz_completed and csupasz_completed
+
+
+func _play_victory_case(csupasz: bool) -> bool:
+	var context := "Csupasz győzelem" if csupasz else "Kopasz győzelem"
+	var leads: Array[CardData] = []
+	var replies: Array[CardData] = []
+	for suit in Suit.values():
+		leads.append_array([_card(Rank.SEVEN, suit), _card(Rank.ACE, suit),
+			_card(Rank.TEN, suit), _card(Rank.KING, suit)])
+		replies.append_array([_card(Rank.EIGHT, suit), _card(Rank.NINE, suit),
+			_card(Rank.UNTER, suit), _card(Rank.OBER, suit)])
+	if not csupasz:
+		# Az utolsó, pont nélküli ütést a válaszoló a hetessel viszi el.
+		var seven_index := leads.size() - 4
+		var last_index := replies.size() - 1
+		var seven := leads[seven_index]
+		leads[seven_index] = replies[last_index]
+		replies[last_index] = seven
+
+	var draw_order: Array[CardData] = []
+	for i in range(4, leads.size()):
+		draw_order.append_array([leads[i], replies[i]])
+	var controller := _fixture(leads.slice(0, 4), replies.slice(0, 4), draw_order)
+	var model := controller.model
+	var results: Array[Dictionary] = []
+	controller.game_over.connect(func(result: Dictionary) -> void: results.append(result))
+
+	for i in range(leads.size()):
+		if not _play(controller, 0, leads[i]) or not _play(controller, 1, replies[i]):
+			return false
+		if i < leads.size() - 1:
+			_expect(model.phase == Phase.LEAD and results.is_empty(),
+				"%s – a következő ütésnek a mérkőzés lezárása előtt el kell indulnia." % context)
+
+	_expect(model.phase == Phase.GAME_OVER and model.deck.is_empty() and not model.trick.is_active
+		and model.trick.all_cards().is_empty() and model.players[0].hand.is_empty()
+		and model.players[1].hand.is_empty(), "%s – szabályos mérkőzésbefejezés szükséges." % context)
+	_expect_full_deck_in_state(model, context)
+	_expect(model.players[0].score() == 80 and model.players[1].score() == 0,
+		"%s – az első játékosnak 80, a másodiknak 0 pontja kell legyen." % context)
+	if csupasz:
+		_expect(model.players[0].captured.size() == 32 and model.players[1].captured.is_empty(),
+			"Csupasz győzelemnél a győztesnek mind a 32 lapot el kell vinnie.")
+	else:
+		_expect(not model.players[1].captured.is_empty(),
+			"Kopasz győzelemnél a vesztesnek is kell lapot vinnie.")
+	if not _expect(results.size() == 1, "%s – pontosan egy eredményközlés szükséges." % context):
+		return false
+	var result := results[0]
+	_expect(result.get("winner_index") == 0 and result.get("scores") == [80, 0],
+		"%s – az első játékost kell győztesként kihirdetni 80–0-s eredménnyel." % context)
+	_expect(result.get("csupasz") == csupasz and result.get("kopasz") == not csupasz,
+		"%s – csak a leosztásnak megfelelő győzelmi jelző lehet igaz." % context)
 	return true
