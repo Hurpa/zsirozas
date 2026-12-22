@@ -98,9 +98,28 @@ A T001–T011 tesztcsoportok sikeresen lefutottak Godot 4.7 alatt (11/11, kilép
 
 A mérföldkő végső ellenőrzése: 11/11 automatizált tesztcsoport, 0 kilépési kód, 10/10 manuális ellenőrzés, sikeres git diff --check. A célzott vizsgálat nem teljes körű hibásállapot-védelem. A későbbi modellimport esetén külön validáció szükséges.
 
-## 6. Felhasználói felület
+## 6. Számítógépes ellenfél
 
-### 3. mérföldkő – Stabil helyi kétjátékos mód
+### 3. mérföldkő – Egyjátékos mód
+
+Az AI bevezetése megelőzi az általános felületjavításokat, hogy az ember–AI mérkőzések segítsék a további tesztelést. Ebben a mérföldkőben csak az egyjátékos mód működéséhez szükséges felületi integráció történik.
+
+- [ ] Az AI architektúrájának megtervezése.
+- [ ] Az AI elkülönítése a megjelenítéstől.
+- [ ] Szabályos lapkijátszás biztosítása.
+- [ ] Párbaj folytatásáról történő döntés.
+- [ ] Egyszerű számítógépes ellenfél létrehozása.
+- [ ] Stratégiai döntéshozatal fejlesztése.
+- [ ] Választható nehézségi szintek vizsgálata.
+- [ ] Az AI információhoz való hozzáférésének
+      korlátozása a szabályosan ismert adatokra.
+- [ ] Automatizált AI-tesztek. A jelzésre reagáló vezérlési műveleteket az aktuális művelet befejezése után kell indítani.
+- [ ] Ember és AI közötti mérkőzések tesztelése.
+- [ ] Egyjátékos mód integrálása a főmenübe.
+
+## 7. Felhasználói felület
+
+### 4. mérföldkő – Stabil felhasználói felület
 
 - [ ] Az ütést lezáró utolsó lap megjelenítési
       problémájának vizsgálata és javítása. A szinkron kijátszási és ütészáró jelzések miatt az utolsó lapnak nincs garantáltan külön megjelenített képkockája.
@@ -126,23 +145,6 @@ A mérföldkő végső ellenőrzése: 11/11 automatizált tesztcsoport, 0 kilép
   - Ideiglenes kerülőmegoldás: `godot --path . --disable-vsync --max-fps 60`.
 - [ ] Érvénytelen játékállapot esetén egyértelmű felhasználói hibajelzés kialakítása.
   - Az eltérő kézméretű hibás állapotban a vezérlő jelenleg a DRAWING fázisban állítja meg a játékot, külön felhasználói hibajelzés nélkül.
-
-## 7. Számítógépes ellenfél
-
-### 4. mérföldkő – Egyjátékos mód
-
-- [ ] Az AI architektúrájának megtervezése.
-- [ ] Az AI elkülönítése a megjelenítéstől.
-- [ ] Szabályos lapkijátszás biztosítása.
-- [ ] Párbaj folytatásáról történő döntés.
-- [ ] Egyszerű számítógépes ellenfél létrehozása.
-- [ ] Stratégiai döntéshozatal fejlesztése.
-- [ ] Választható nehézségi szintek vizsgálata.
-- [ ] Az AI információhoz való hozzáférésének
-      korlátozása a szabályosan ismert adatokra.
-- [ ] Automatizált AI-tesztek. A jelzésre reagáló vezérlési műveleteket az aktuális művelet befejezése után kell indítani.
-- [ ] Ember és AI közötti mérkőzések tesztelése.
-- [ ] Egyjátékos mód integrálása a főmenübe.
 
 ## 8. Vizuális és hangélmény
 

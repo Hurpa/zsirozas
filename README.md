@@ -96,13 +96,13 @@ A T009 az érvénytelen osztó- és játékosindexeket, a T010 a szinkron signal
 - Nincs lapmozgási animáció vagy hang.
 - Új mérkőzés indításakor egyes grafikus környezetekben pillanatnyi villódzás jelentkezhet. A kiváltó ok nem ismert. A tesztelt környezetben működő kerülőmegoldás: `godot --path . --disable-vsync --max-fps 60`.
 - Hibás játékállapot esetén a vezérlő leállíthatja a játékmenetet külön felhasználói hibajelzés nélkül.
-- Az ütést lezáró utolsó lapnak nincs garantáltan külön megjelenített képkockája; javítása a 3. mérföldkő feladata.
+- Az ütést lezáró utolsó lapnak nincs garantáltan külön megjelenített képkockája; javítása a 4. mérföldkő feladata.
 - A szinkron signalokból indított beágyazott vezérlési műveleteket a vezérlő elutasítja. A későbbi AI- és online műveleteket az aktuális művelet befejezése után kell indítani. A védelem nem helyettesíti a későbbi modellimport ellenőrzését.
 
 ## Fejlesztési ütemterv
 
 A részletes feladatokat a [ROADMAP.md](ROADMAP.md) tartalmazza. A fejlesztési irányelveket az [AGENTS.md](AGENTS.md) rögzíti.
 
-A következő fő célok: a helyi felhasználói felület javítása, számítógépes ellenfél, vizuális és hangélmény, online kétjátékos mód, stabil kiadás.
+A következő fő célok: számítógépes ellenfél, a felhasználói felület javítása, vizuális és hangélmény, online kétjátékos mód, stabil kiadás.
 
 Négyszemélyes mód, több leosztásos mérkőzés és külön meccspontozási rendszer jelenleg nem tervezett.
